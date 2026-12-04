@@ -44,6 +44,7 @@
     { key: "yareni", first: "Yareni", last: "", side: "yareni", revealText: "serás mi Mamá", shortRole: "Mamá" },
     { key: "luisa", first: "Luisa", last: "", side: "yareni", revealText: "serás mi Abuelita", shortRole: "Abuelita" },
     { key: "rosario", first: "Rosario", last: "", side: "yareni", revealText: "serás mi Tía", shortRole: "Tía" },
+     { key: "gabriela", first: "Gabriela", last: "", side: "yareni", revealText: "serás mi Tía", shortRole: "Tía" },
     { key: "luis", first: "Luis", last: "", side: "yareni", revealText: "serás mi Tío", shortRole: "Tío" },
     { key: "nelly", first: "Nelly", last: "", side: "yareni", revealText: "serás amiga de mi mami", shortRole: "amiga" },
     { key: "vale", first: "Vale", last: "", side: "yareni", revealText: "serás amiga de mi mami", shortRole: "amiga" },
