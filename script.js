@@ -60,7 +60,9 @@
     { key: "genesis", first: "Genesis", last: "Ariana", aliases: ["shmuel", "genesis", "ariana", "genesis ariana"], side: "yareni", revealText: "serás amiga de mi mami", shortRole: "amiga" },
     { key: "melissa", first: "Melissa", last: "", side: "yareni", revealText: "serás amiga de mi mami", shortRole: "amiga" },
     { key: "silvia", first: "Silvia", last: "", side: "yareni", revealText: "serás amiga de mi mami", shortRole: "amiga" },
-    { key: "brenda", first: "Brenda", last: "", side: "yareni", revealText: "serás amiga de mi mami", shortRole: "amiga" }
+    { key: "brenda", first: "Brenda", last: "", side: "yareni", revealText: "serás amiga de mi mami", shortRole: "amiga" },
+     { key: "valeria", first: "Valeria", last: "", side: "yareni", revealText: "serás amiga de mi mami", shortRole: "amiga" },
+     { key: "eduardo", first: "Eduardo", last: "", side: "yareni", revealText: "serás amigo de mi mami", shortRole: "amigo" }
   ];
   function norm(s) { return (s || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function fullName(p) { return p.last ? p.first + " " + p.last : p.first; } function normName(s) { return norm(s).replace(/\bde\b/g, "").replace(/\s+/g, " ").trim(); } function nameMatches(n, q) { var c = normName(n); q = normName(q); if (c === q) return true; if (q.indexOf(c + " ") === 0) return true; var a = c.split(" "); return a.length === 2 && a[0] === "maria" && (a[1] === q || a[1] + " maria" === q); }
