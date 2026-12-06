@@ -441,20 +441,21 @@
     var d = WEEK_DATA[w] || WEEK_DATA[6];
     var img = babyImageForWeek(w);
     var art = $("weekBabyArt");
-    art.innerHTML = '<img src="' + img.src + '" alt="' + img.alt + '" loading="lazy">';
-    if (w === 10) {
+    art.classList.remove("week10");
+    /* Semana 10: video generado del bebé moviéndose por sí mismo.
+       Con prefers-reduced-motion, o si el video no carga, imagen estática. */
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (w === 10 && !reduced) {
       art.classList.add("week10");
-      var specs = [[8, 10, "0s", "9s"], [22, 7, "1.2s", "11s"], [38, 12, "2.4s", "8s"], [58, 8, "0.6s", "10s"], [74, 11, "3s", "12s"], [88, 7, "1.8s", "9.5s"]];
-      specs.forEach(function (sp) {
-        var b = document.createElement("span");
-        b.className = "bubble";
-        b.style.left = sp[0] + "%";
-        b.style.width = sp[1] + "px"; b.style.height = sp[1] + "px";
-        b.style.animationDelay = sp[2]; b.style.animationDuration = sp[3];
-        art.appendChild(b);
-      });
+      art.setAttribute("aria-label", "Ilustración animada en acuarela del bebé en la semana 10 moviendo la cabeza, las manos y los pies");
+      art.innerHTML = '<video autoplay muted loop playsinline preload="metadata" poster="assets/semanas/semana-10.jpeg" aria-label="Ilustración animada en acuarela del bebé en la semana 10 moviendo la cabeza, las manos y los pies"><source src="assets/semanas/semana-10.webm" type="video/webm"><source src="assets/semanas/semana-10.mp4" type="video/mp4"></video>';
+      var vid = art.querySelector("video");
+      vid.addEventListener("error", function () {
+        art.innerHTML = '<img src="' + img.src + '" alt="' + img.alt + '" loading="lazy">';
+      }, true);
     } else {
-      art.classList.remove("week10");
+      art.setAttribute("aria-label", img.alt);
+      art.innerHTML = '<img src="' + img.src + '" alt="' + img.alt + '" loading="lazy">';
     }
     $("weekTitle").textContent = "Semana " + w;
     $("weekLabel").textContent = "Semana " + w;
@@ -477,7 +478,13 @@
   $("goCurrentWeek").addEventListener("click", function () { renderWeek(CURRENT_WEEK); });
   if ("IntersectionObserver" in window) {
     var weekArtObs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { $("weekBabyArt").classList.toggle("paused", !en.isIntersecting); });
+      entries.forEach(function (en) {
+        var v = $("weekBabyArt").querySelector("video");
+        if (v) {
+          if (en.isIntersecting) { v.play().catch(function () {}); }
+          else { v.pause(); }
+        }
+      });
     }, { threshold: 0.1 });
     weekArtObs.observe($("weekBabyArt"));
   }
