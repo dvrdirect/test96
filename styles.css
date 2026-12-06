@@ -86,6 +86,97 @@ main > footer::before {
 #screen-name h1 { font-size: 32px; margin: 0 0 8px; }
 #screen-name p { color: var(--cacao-soft); margin: 0 0 22px; }
 
+/* ---- Tabla de foami para escribir el nombre ---- */
+.sr-only { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.foam-board {
+  position: relative;
+  background-color: var(--sage);
+  background-image: radial-gradient(rgba(255, 248, 236, 0.32) 1px, transparent 1.6px);
+  background-size: 14px 14px;
+  border-radius: 28px;
+  box-shadow: 0 10px 24px rgba(74, 63, 53, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.25);
+  padding: 20px 14px;
+  min-height: 168px;
+  margin: 6px 0 0;
+  --foam-size: clamp(40px, 13vw, 56px);
+}
+.foam-board:focus-within { outline: 3px solid var(--mustard); outline-offset: 2px; }
+#nameInput {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  padding: 0; margin: 0;
+  background: transparent; border: none; box-shadow: none; border-radius: 28px;
+  color: transparent; caret-color: transparent;
+  -webkit-text-fill-color: transparent;
+  font-size: 16px;
+}
+#nameInput:focus { border: none; box-shadow: none; }
+#nameInput::selection { background: transparent; }
+.foam-tiles {
+  position: relative;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 6px; min-height: 128px;
+  pointer-events: none;
+}
+.foam-placeholder {
+  font-family: "Nunito", sans-serif; font-size: 15px; font-weight: 700;
+  color: var(--cacao-soft); opacity: 0.6;
+}
+.foam-board.has-text .foam-placeholder { display: none; }
+.foam-cursor {
+  width: 6px; height: var(--foam-size); border-radius: 3px;
+  background: var(--mustard);
+  box-shadow: 0 2px 0 rgba(74, 63, 53, 0.25);
+  animation: foamBlink 1.1s ease-in-out infinite;
+}
+.foam-board.has-text .foam-cursor { display: none; }
+.foam-board.has-text:focus-within .foam-cursor { display: block; }
+@keyframes foamBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
+.foam-tile { display: inline-flex; }
+.foam-gap { width: calc(var(--foam-size) * 0.45); }
+.foam-hop { display: inline-flex; }
+.foam-face {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--foam-size); height: var(--foam-size);
+  font-family: "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-weight: 700; font-size: calc(var(--foam-size) * 0.72);
+  line-height: 1; color: var(--foam-c);
+  border-radius: 12px;
+  text-shadow: 0 4px 0 var(--foam-cd), 0 10px 10px rgba(74, 63, 53, 0.25);
+  position: relative;
+}
+.foam-face::after {
+  content: ""; position: absolute; top: 9%; left: 11%;
+  width: 32%; height: 18%; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+/* Color por letra (A-Z en ciclo, sin rosa ni azul claro) */
+.foam-c0 { --foam-c: #F6D77A; --foam-cd: #C0A85F; }
+.foam-c1 { --foam-c: #E9C45A; --foam-cd: #B69946; }
+.foam-c2 { --foam-c: #5F8670; --foam-cd: #4A6957; -webkit-text-stroke: 4px #FFF8EC; paint-order: stroke fill; }
+.foam-c3 { --foam-c: #8FB8A8; --foam-cd: #709083; -webkit-text-stroke: 4px #FFF8EC; paint-order: stroke fill; }
+.foam-c4 { --foam-c: #F2B999; --foam-cd: #BD9077; }
+.foam-c5 { --foam-c: #E8895A; --foam-cd: #B56B46; }
+.foam-c6 { --foam-c: #D9604C; --foam-cd: #A94B3B; }
+.foam-c7 { --foam-c: #EBD9B4; --foam-cd: #B7A98C; }
+@keyframes foamPop {
+  0% { transform: scale(0.6) rotate(-8deg); opacity: 0; }
+  60% { transform: scale(1.15) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.foam-face.foam-pop { animation: foamPop 220ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes foamShrink { to { transform: scale(0); opacity: 0; } }
+.foam-face.foam-leaving { animation: foamShrink 120ms ease-in both; }
+@keyframes foamHop {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-14px); }
+}
+.foam-board.hopping .foam-hop { animation: foamHop 320ms ease-in-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .foam-cursor { animation: none; opacity: 1; }
+}
+
 label { display: block; text-align: left; font-weight: 700; margin: 14px 0 6px; }
 
 input[type="text"], input[type="email"], input[type="tel"], textarea {

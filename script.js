@@ -148,12 +148,153 @@
     startReveal();
   }
 
+  /* ---------- Letras de foami en la pantalla del nombre ---------- */
+  /* El <input> real sigue recibiendo el texto (teclado, pegar, autocorrección);
+     las letras de foami solo lo representan. El valor guardado es exactamente
+     lo tecleado, sin cambiar mayúsculas ni acentos. */
+  var foamBoard = $("foamBoard");
+  var foamTiles = $("foamTiles");
+  var foamCursor = $("foamCursor");
+  var foamInput = $("nameInput");
+  var foamLive = $("foamLive");
+  var foamNodes = [];   // un elemento por carácter del valor (letra o hueco)
+  var foamMeta = [];     // inclinación y desplazamiento por posición (solo letras)
+  var foamValue = "";
+  var foamHopping = false;
+
+  function foamColorIndex(ch) {
+    var base = ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (base === "Ñ" || base === "ñ") base = "N";
+    base = base.toUpperCase();
+    var code = base.charCodeAt(0);
+    if (code < 65 || code > 90) return -1;
+    return (code - 65) % 8;
+  }
+  function foamNewMeta() {
+    return { tilt: (Math.random() * 12 - 6).toFixed(1), dy: (Math.random() * 6 - 3).toFixed(1) };
+  }
+  function foamMakeNode(ch, meta, pop) {
+    var idx = foamColorIndex(ch);
+    if (idx < 0) {
+      var gap = document.createElement("span");
+      gap.className = "foam-gap";
+      return gap;
+    }
+    var tile = document.createElement("span");
+    tile.className = "foam-tile";
+    tile.style.transform = "rotate(" + meta.tilt + "deg) translateY(" + meta.dy + "px)";
+    var hop = document.createElement("span");
+    hop.className = "foam-hop";
+    var face = document.createElement("span");
+    face.className = "foam-face foam-c" + idx + (pop ? " foam-pop" : "");
+    face.textContent = ch.toUpperCase();
+    hop.appendChild(face);
+    tile.appendChild(hop);
+    return tile;
+  }
+  function foamSetSize(len) {
+    var size = null;
+    if (len > 16) size = "32px";
+    else if (len > 12) size = "38px";
+    else if (len > 8) size = "46px";
+    if (size) foamBoard.style.setProperty("--foam-size", size);
+    else foamBoard.style.removeProperty("--foam-size");
+  }
+  function foamRebuild(value) {
+    foamNodes.forEach(function (n) { n.remove(); });
+    foamNodes = [];
+    foamMeta = [];
+    foamValue = value;
+    for (var i = 0; i < value.length; i++) {
+      var ch = value[i];
+      var node;
+      if (foamColorIndex(ch) >= 0) {
+        var m = foamNewMeta();
+        foamMeta[i] = m;
+        node = foamMakeNode(ch, m, false);
+      } else {
+        foamMeta[i] = null;
+        node = foamMakeNode(ch, null, false);
+      }
+      foamTiles.insertBefore(node, foamCursor);
+      foamNodes.push(node);
+    }
+    foamSetSize(value.length);
+    foamBoard.classList.toggle("has-text", value.length > 0);
+  }
+  function foamOnInput() {
+    var value = foamInput.value;
+    $("continueBtn").disabled = !value.trim();
+    foamLive.textContent = value ? "Nombre: " + value : "";
+    if (value === foamValue) return;
+    // Añadido al final (teclear o pegar al final): solo las letras nuevas rebotan.
+    if (value.length > foamValue.length && value.slice(0, foamValue.length) === foamValue) {
+      for (var i = foamValue.length; i < value.length; i++) {
+        var ch = value[i];
+        var node;
+        if (foamColorIndex(ch) >= 0) {
+          var m = foamNewMeta();
+          foamMeta[i] = m;
+          node = foamMakeNode(ch, m, true);
+        } else {
+          foamMeta[i] = null;
+          node = foamMakeNode(ch, null, false);
+        }
+        foamTiles.insertBefore(node, foamCursor);
+        foamNodes.push(node);
+      }
+      foamValue = value;
+      foamSetSize(value.length);
+      foamBoard.classList.add("has-text");
+      return;
+    }
+    // Borrado al final: la última letra se encoge y desaparece (120 ms).
+    if (value.length < foamValue.length && foamValue.slice(0, value.length) === value) {
+      var removed = foamNodes.splice(value.length);
+      foamMeta.length = value.length;
+      removed.forEach(function (n) {
+        var face = n.querySelector(".foam-face");
+        if (face) {
+          face.classList.remove("foam-pop");
+          face.classList.add("foam-leaving");
+          setTimeout(function () { n.remove(); }, 130);
+        } else { n.remove(); }
+      });
+      foamValue = value;
+      foamSetSize(value.length);
+      foamBoard.classList.toggle("has-text", value.length > 0);
+      return;
+    }
+    // Cualquier otro cambio (pegar reemplazando, editar en medio, autocorrección): reconstruir.
+    foamRebuild(value);
+  }
+  foamInput.addEventListener("input", foamOnInput);
+
   $("nameForm").addEventListener("submit", function (e) {
     e.preventDefault();
     var raw = $("nameInput").value.trim();
     hide($("nameError"));
     hide($("nameChoices"));
     if (!raw) return;
+    if (foamHopping) return;
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduced && foamNodes.length) {
+      foamHopping = true;
+      foamBoard.classList.add("hopping");
+      var hops = foamBoard.querySelectorAll(".foam-hop");
+      hops.forEach(function (h, i) { h.style.animationDelay = (i * 60) + "ms"; });
+      setTimeout(function () {
+        foamBoard.classList.remove("hopping");
+        hops.forEach(function (h) { h.style.animationDelay = ""; });
+        foamHopping = false;
+        submitName(raw);
+      }, hops.length * 60 + 340);
+      return;
+    }
+    submitName(raw);
+  });
+
+  function submitName(raw) {
     var matches = PEOPLE.filter(function (p) {
       var names = [p.first, p.key, fullName(p)].concat(p.aliases || []);
       return names.some(function (n) { return nameMatches(n, raw); });
@@ -182,7 +323,7 @@
       box.appendChild(b);
     });
     show(box);
-  });
+  }
 
   /* ---------- 2. Saludo escalonado ---------- */
   function startReveal() {
@@ -250,6 +391,8 @@
     hide($("piggyText")); hide($("clabeBox")); hide($("coinCounter"));
     coins = 0; $("coinCount").textContent = "0";
     $("nameInput").value = "";
+    foamRebuild("");
+    $("continueBtn").disabled = true;
     hide($("nameChoices"));
     show($("screen-name"));
     window.scrollTo({ top: 0, behavior: "smooth" });
