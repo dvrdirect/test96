@@ -26,6 +26,8 @@
 
 body {
   margin: 0;
+  max-width: 100vw;
+  overflow-x: clip;
   font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 16px;
   background: var(--cream);
@@ -45,7 +47,7 @@ h1 { font-size: 32px; }
 h2 { font-size: 26px; }
 h3 { font-size: 20px; }
 
-main { max-width: 560px; margin: 0 auto; padding: 24px 18px 48px; }
+main { max-width: 560px; margin: 0 auto; padding: 24px 18px 48px; overflow-x: clip; }
 
 section { margin: 36px 0; }
 
@@ -90,15 +92,23 @@ main > footer::before {
 .sr-only { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .foam-board {
   position: relative;
+  box-sizing: border-box;
+  width: 100%; max-width: 100%; min-width: 0;
+  container-type: inline-size;
+  overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center;
   background-color: var(--sage);
   background-image: radial-gradient(rgba(255, 248, 236, 0.32) 1px, transparent 1.6px);
   background-size: 14px 14px;
   border-radius: 28px;
   box-shadow: 0 10px 24px rgba(74, 63, 53, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.25);
-  padding: 20px 14px;
-  min-height: 168px;
+  padding: 16px;
+  min-height: 182px;
   margin: 6px 0 0;
-  --foam-size: clamp(40px, 13vw, 56px);
+  --foam-size: clamp(22px, 11cqw, 56px);
+}
+@media (min-width: 768px) {
+  .foam-board { padding: 24px; min-height: 198px; }
 }
 .foam-board:focus-within { outline: 3px solid var(--mustard); outline-offset: 2px; }
 #nameInput {
@@ -115,8 +125,10 @@ main > footer::before {
 .foam-tiles {
   position: relative;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
-  gap: 6px; min-height: 128px;
+  column-gap: 0.35em; row-gap: 10px;
+  font-size: var(--foam-size);
   pointer-events: none;
+  min-width: 0;
 }
 .foam-placeholder {
   font-family: "Nunito", sans-serif; font-size: 15px; font-weight: 700;
@@ -124,6 +136,7 @@ main > footer::before {
 }
 .foam-board.has-text .foam-placeholder { display: none; }
 .foam-cursor {
+  flex: none;
   width: 6px; height: var(--foam-size); border-radius: 3px;
   background: var(--mustard);
   box-shadow: 0 2px 0 rgba(74, 63, 53, 0.25);
@@ -132,17 +145,15 @@ main > footer::before {
 .foam-board.has-text .foam-cursor { display: none; }
 .foam-board.has-text:focus-within .foam-cursor { display: block; }
 @keyframes foamBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
-.foam-tile { display: inline-flex; }
-.foam-gap { width: calc(var(--foam-size) * 0.45); }
+.foam-word { display: inline-flex; flex: none; flex-wrap: nowrap; white-space: nowrap; gap: 0.04em; align-items: center; min-width: 0; }
+.foam-tile { display: inline-flex; flex: none; }
 .foam-hop { display: inline-flex; }
 .foam-face {
   display: inline-flex; align-items: center; justify-content: center;
-  width: var(--foam-size); height: var(--foam-size);
   font-family: "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif;
-  font-weight: 700; font-size: calc(var(--foam-size) * 0.72);
-  line-height: 1; color: var(--foam-c);
-  border-radius: 12px;
-  text-shadow: 0 4px 0 var(--foam-cd), 0 10px 10px rgba(74, 63, 53, 0.25);
+  font-weight: 700; font-size: var(--foam-size);
+  line-height: 1.25; color: var(--foam-c);
+  text-shadow: 0 0.07em 0 var(--foam-cd), 0 0.18em 0.18em rgba(74, 63, 53, 0.25);
   position: relative;
 }
 .foam-face::after {

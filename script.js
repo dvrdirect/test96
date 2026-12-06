@@ -157,9 +157,8 @@
   var foamCursor = $("foamCursor");
   var foamInput = $("nameInput");
   var foamLive = $("foamLive");
-  var foamNodes = [];   // un elemento por carácter del valor (letra o hueco)
   var foamMeta = [];     // inclinación y desplazamiento por posición (solo letras)
-  var foamValue = "";
+  var foamValue = "";    // valor visual (recortado): lo que se pinta
   var foamHopping = false;
 
   function foamColorIndex(ch) {
@@ -173,13 +172,8 @@
   function foamNewMeta() {
     return { tilt: (Math.random() * 12 - 6).toFixed(1), dy: (Math.random() * 6 - 3).toFixed(1) };
   }
-  function foamMakeNode(ch, meta, pop) {
+  function foamMakeTile(ch, meta, pop) {
     var idx = foamColorIndex(ch);
-    if (idx < 0) {
-      var gap = document.createElement("span");
-      gap.className = "foam-gap";
-      return gap;
-    }
     var tile = document.createElement("span");
     tile.className = "foam-tile";
     tile.style.transform = "rotate(" + meta.tilt + "deg) translateY(" + meta.dy + "px)";
@@ -192,83 +186,115 @@
     tile.appendChild(hop);
     return tile;
   }
-  function foamSetSize(len) {
-    var size = null;
-    if (len > 16) size = "32px";
-    else if (len > 12) size = "38px";
-    else if (len > 8) size = "46px";
-    if (size) foamBoard.style.setProperty("--foam-size", size);
-    else foamBoard.style.removeProperty("--foam-size");
-  }
-  function foamRebuild(value) {
-    foamNodes.forEach(function (n) { n.remove(); });
-    foamNodes = [];
-    foamMeta = [];
-    foamValue = value;
-    for (var i = 0; i < value.length; i++) {
-      var ch = value[i];
-      var node;
-      if (foamColorIndex(ch) >= 0) {
-        var m = foamNewMeta();
-        foamMeta[i] = m;
-        node = foamMakeNode(ch, m, false);
-      } else {
-        foamMeta[i] = null;
-        node = foamMakeNode(ch, null, false);
-      }
-      foamTiles.insertBefore(node, foamCursor);
-      foamNodes.push(node);
+  // Una palabra: contenedor nowrap; el salto de línea solo ocurre entre palabras.
+  function foamMakeWord(word, startPos, popFrom) {
+    var w = document.createElement("span");
+    w.className = "foam-word";
+    for (var i = 0; i < word.length; i++) {
+      var pos = startPos + i;
+      var m = foamMeta[pos];
+      if (!m) { m = foamNewMeta(); foamMeta[pos] = m; }
+      w.appendChild(foamMakeTile(word[i], m, popFrom >= 0 && pos >= popFrom));
     }
-    foamSetSize(value.length);
+    return w;
+  }
+  // El cursor va dentro de la última palabra: cuenta en su ancho al medir.
+  function foamPlaceCursor() {
+    var words = foamTiles.querySelectorAll(".foam-word:not(.foam-leaving-word)");
+    if (words.length) words[words.length - 1].appendChild(foamCursor);
+    else foamTiles.appendChild(foamCursor);
+  }
+  function foamFits(avail) {
+    var words = foamTiles.querySelectorAll(".foam-word:not(.foam-leaving-word)");
+    if (!words.length) return true;
+    for (var i = 0; i < words.length; i++) {
+      if (words[i].offsetWidth > avail + 0.5) return false;
+    }
+    var tops = {};
+    for (var j = 0; j < words.length; j++) tops[words[j].offsetTop] = true;
+    return Object.keys(tops).length <= 3;
+  }
+  // Ajuste medido: parte del tamaño CSS (clamp cqw) y baja de 2 en 2 px
+  // hasta que la palabra más larga quepa en una línea y el texto ocupe 3 líneas como máximo.
+  function foamFit() {
+    var face = foamTiles.querySelector(".foam-face");
+    if (!face) { foamBoard.style.removeProperty("--foam-size"); return; }
+    var cs = getComputedStyle(foamBoard);
+    var avail = foamBoard.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    foamBoard.style.removeProperty("--foam-size");
+    var size = parseFloat(getComputedStyle(face).fontSize) || 56;
+    var guard = 0;
+    while (guard++ < 30) {
+      if (foamFits(avail)) break;
+      if (size <= 12) break;
+      size = Math.max(12, size - 2);
+      foamBoard.style.setProperty("--foam-size", size + "px");
+    }
+  }
+  function foamRebuild(value, popFrom, leavingText) {
+    var oldValue = foamValue;
+    var oldMeta = foamMeta;
+    foamTiles.querySelectorAll(".foam-word").forEach(function (w) { w.remove(); });
+    foamValue = value;
+    // Reutiliza la inclinación de las posiciones que no cambiaron.
+    var newMeta = [];
+    for (var i = 0; i < value.length; i++) {
+      newMeta[i] = (oldValue[i] === value[i] && oldMeta[i]) ? oldMeta[i] : null;
+    }
+    foamMeta = newMeta;
+    var pos = 0;
+    value.split(" ").forEach(function (word) {
+      if (!word) { pos += 1; return; }
+      foamTiles.appendChild(foamMakeWord(word, pos, popFrom));
+      pos += word.length + 1;
+    });
+    // Letras borradas al final: se encogen y desaparecen (120 ms).
+    if (leavingText) {
+      var lw = document.createElement("span");
+      lw.className = "foam-word foam-leaving-word";
+      for (var k = 0; k < leavingText.length; k++) {
+        if (foamColorIndex(leavingText[k]) < 0) continue;
+        var m = oldMeta[oldValue.length - leavingText.length + k] || foamNewMeta();
+        var t = foamMakeTile(leavingText[k], m, false);
+        t.querySelector(".foam-face").classList.add("foam-leaving");
+        lw.appendChild(t);
+      }
+      if (lw.childNodes.length) {
+        foamTiles.appendChild(lw);
+        setTimeout(function () { lw.remove(); }, 130);
+      }
+    }
+    foamPlaceCursor();
     foamBoard.classList.toggle("has-text", value.length > 0);
+    foamFit();
   }
   function foamOnInput() {
     var value = foamInput.value;
     $("continueBtn").disabled = !value.trim();
     foamLive.textContent = value ? "Nombre: " + value : "";
-    if (value === foamValue) return;
-    // Añadido al final (teclear o pegar al final): solo las letras nuevas rebotan.
-    if (value.length > foamValue.length && value.slice(0, foamValue.length) === foamValue) {
-      for (var i = foamValue.length; i < value.length; i++) {
-        var ch = value[i];
-        var node;
-        if (foamColorIndex(ch) >= 0) {
-          var m = foamNewMeta();
-          foamMeta[i] = m;
-          node = foamMakeNode(ch, m, true);
-        } else {
-          foamMeta[i] = null;
-          node = foamMakeNode(ch, null, false);
-        }
-        foamTiles.insertBefore(node, foamCursor);
-        foamNodes.push(node);
-      }
-      foamValue = value;
-      foamSetSize(value.length);
-      foamBoard.classList.add("has-text");
+    var vis = value.trim();
+    if (vis === foamValue) return;
+    // Añadido al final: solo las letras nuevas rebotan.
+    if (vis.length > foamValue.length && vis.slice(0, foamValue.length) === foamValue) {
+      foamRebuild(vis, foamValue.length, null);
       return;
     }
-    // Borrado al final: la última letra se encoge y desaparece (120 ms).
-    if (value.length < foamValue.length && foamValue.slice(0, value.length) === value) {
-      var removed = foamNodes.splice(value.length);
-      foamMeta.length = value.length;
-      removed.forEach(function (n) {
-        var face = n.querySelector(".foam-face");
-        if (face) {
-          face.classList.remove("foam-pop");
-          face.classList.add("foam-leaving");
-          setTimeout(function () { n.remove(); }, 130);
-        } else { n.remove(); }
-      });
-      foamValue = value;
-      foamSetSize(value.length);
-      foamBoard.classList.toggle("has-text", value.length > 0);
+    // Borrado al final: las letras borradas se encogen y desaparecen.
+    if (vis.length < foamValue.length && foamValue.slice(0, vis.length) === vis) {
+      foamRebuild(vis, -1, foamValue.slice(vis.length));
       return;
     }
     // Cualquier otro cambio (pegar reemplazando, editar en medio, autocorrección): reconstruir.
-    foamRebuild(value);
+    foamRebuild(vis, -1, null);
   }
   foamInput.addEventListener("input", foamOnInput);
+  if ("ResizeObserver" in window) {
+    var foamRO = new ResizeObserver(function () { foamFit(); });
+    foamRO.observe(foamBoard);
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { foamFit(); });
+  }
 
   $("nameForm").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -278,7 +304,7 @@
     if (!raw) return;
     if (foamHopping) return;
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduced && foamNodes.length) {
+    if (!reduced && foamTiles.querySelectorAll(".foam-word:not(.foam-leaving-word)").length) {
       foamHopping = true;
       foamBoard.classList.add("hopping");
       var hops = foamBoard.querySelectorAll(".foam-hop");
