@@ -298,8 +298,8 @@
 
   function markSex(sex) {
     selectedSex = sex;
-    $("voteNino").style.outline = sex === "nino" ? "3px solid #7fb3d5" : "";
-    $("voteNina").style.outline = sex === "nina" ? "3px solid #7d9b76" : "";
+    $("voteNino").classList.toggle("selected", sex === "nino");
+    $("voteNina").classList.toggle("selected", sex === "nina");
   }
   $("voteNino").addEventListener("click", function () { markSex("nino"); submitVote(); });
   $("voteNina").addEventListener("click", function () { markSex("nina"); submitVote(); });
@@ -420,15 +420,18 @@
   };
 
 
-  /* Imagen del bebé por semana (acuarelas generadas, en assets/).
-     Mapa: 1-3 prueba de embarazo, 4-7 embrión semana 6,
-     8 embrión semana 8, 9-10 feto semana 10, 11-16 feto semana 12,
-     17-40 feto semana 20. */
+  /* Imagen del bebé por semana.
+     Semanas 6-10: ilustraciones en acuarela entregadas por Daniel
+     (assets/semanas/, tal cual, sin editar). Semana 10 se anima con CSS.
+     Mapa: 1-3 prueba de embarazo, 4-6 semana 6, 7 semana 7, 8 semana 8,
+     9 semana 9, 10 semana 10, 11-16 feto semana 12, 17-40 feto semana 20. */
   function babyImageForWeek(w) {
     if (w <= 3) return { src: "assets/prueba-semana-3.webp", alt: "Daniel y Yareni sonriendo con la prueba de embarazo positiva frente al Arco de León" };
-    if (w <= 7) return { src: "assets/bebe-semana-6.webp", alt: "Embrión en forma de C dentro de una burbuja" };
-    if (w <= 8) return { src: "assets/bebe-semana-8.webp", alt: "Embrión de 8 semanas en forma de C dentro de una burbuja, con los deditos formándose" };
-    if (w <= 10) return { src: "assets/bebe-semana-10.webp", alt: "Feto de 10 semanas en forma de C dentro de una burbuja, con los deditos de manos y pies ya separados" };
+    if (w <= 6) return { src: "assets/semanas/semana-06.jpeg", alt: "Ilustración en acuarela del bebé en la semana 6, del tamaño de una lenteja" };
+    if (w === 7) return { src: "assets/semanas/semana-07.jpeg", alt: "Ilustración en acuarela del bebé en la semana 7, del tamaño de un arándano" };
+    if (w === 8) return { src: "assets/semanas/semana-08.jpeg", alt: "Ilustración en acuarela del bebé en la semana 8, del tamaño de una frambuesa" };
+    if (w === 9) return { src: "assets/semanas/semana-09.jpeg", alt: "Ilustración en acuarela del bebé en la semana 9, del tamaño de una aceituna" };
+    if (w === 10) return { src: "assets/semanas/semana-10.jpeg", alt: "Ilustración animada en acuarela del bebé en la semana 10, del tamaño de una fresa pequeña" };
     if (w <= 16) return { src: "assets/bebe-semana-12.webp", alt: "Feto en una burbuja" };
     return { src: "assets/bebe-semana-20.webp", alt: "Feto en una burbuja" };
   }
@@ -437,7 +440,22 @@
     w = Math.max(1, Math.min(CURRENT_WEEK, w));
     var d = WEEK_DATA[w] || WEEK_DATA[6];
     var img = babyImageForWeek(w);
-    $("weekBabyArt").innerHTML = '<img src="' + img.src + '" alt="' + img.alt + '" loading="lazy">';
+    var art = $("weekBabyArt");
+    art.innerHTML = '<img src="' + img.src + '" alt="' + img.alt + '" loading="lazy">';
+    if (w === 10) {
+      art.classList.add("week10");
+      var specs = [[8, 10, "0s", "9s"], [22, 7, "1.2s", "11s"], [38, 12, "2.4s", "8s"], [58, 8, "0.6s", "10s"], [74, 11, "3s", "12s"], [88, 7, "1.8s", "9.5s"]];
+      specs.forEach(function (sp) {
+        var b = document.createElement("span");
+        b.className = "bubble";
+        b.style.left = sp[0] + "%";
+        b.style.width = sp[1] + "px"; b.style.height = sp[1] + "px";
+        b.style.animationDelay = sp[2]; b.style.animationDuration = sp[3];
+        art.appendChild(b);
+      });
+    } else {
+      art.classList.remove("week10");
+    }
     $("weekTitle").textContent = "Semana " + w;
     $("weekLabel").textContent = "Semana " + w;
     $("weekSize").textContent = d.size;
@@ -457,6 +475,12 @@
   $("weekNext").addEventListener("click", function () { renderWeek((renderWeek._current || CURRENT_WEEK) + 1); });
   $("weekSlider").addEventListener("input", function () { renderWeek(parseInt($("weekSlider").value, 10)); });
   $("goCurrentWeek").addEventListener("click", function () { renderWeek(CURRENT_WEEK); });
+  if ("IntersectionObserver" in window) {
+    var weekArtObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { $("weekBabyArt").classList.toggle("paused", !en.isIntersecting); });
+    }, { threshold: 0.1 });
+    weekArtObs.observe($("weekBabyArt"));
+  }
 
   /* ---------- 6. Carta al bebé ---------- */
   function loadLetters() {
