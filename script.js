@@ -7,7 +7,7 @@
 
 (function () {
   "use strict";
-   window.__sorpresaLoaded = true; // el formulario lo usa para saber que ya cargó
+  window.__sorpresaLoaded = true; // el formulario lo usa para saber que ya cargó
 
   /* Lista de personas que pueden entrar a la página.
      Lado de Daniel (ven el cochinito): Daniel - Papá, y su familia
@@ -29,7 +29,7 @@
     { key: "jorge", first: "Jorge", last: "", side: "daniel", revealText: "serás mi Tío", shortRole: "Tío" },
     { key: "carlos", first: "Carlos", last: "", side: "daniel", revealText: "serás mi Tío", shortRole: "Tío" },
     { key: "diego", first: "Diego", last: "", side: "daniel", revealText: "serás mi Tío", shortRole: "Tío" },
-     { key: "andres", first: "Andrés", last: "", side: "daniel", revealText: "serás mi Tío", shortRole: "Tío" },
+    { key: "andres", first: "Andrés", last: "", side: "daniel", revealText: "serás mi Tío", shortRole: "Tío" },
     { key: "maritza", first: "Maritza", last: "", side: "daniel", revealText: "serás mi Tía", shortRole: "Tía" },
     { key: "ana-metzli", first: "Ana Metzli", last: "", side: "daniel", revealText: "serás mi Tía", shortRole: "Tía" },
     { key: "cecilia", first: "Cecilia", last: "", aliases: ["cecy"], side: "daniel", revealText: "serás mi Tía", shortRole: "Tía" },
@@ -39,13 +39,13 @@
     { key: "maria-dolores", first: "María Dolores", last: "", aliases: ["lolita"], side: "daniel", revealText: "serás mi Tía abuelita", shortRole: "Tía abuelita" },
     { key: "maria-lourdes", first: "María Lourdes", last: "", aliases: ["lourdes", "lulucita"], side: "daniel", revealText: "serás mi Tía abuelita", shortRole: "Tía abuelita" },
     { key: "javier", first: "Javier", last: "", side: "daniel", revealText: "serás mi Tío abuelo", shortRole: "Tío abuelo" },
-     { key: "fernando", first: "Fernando", last: "", side: "daniel", revealText: "serás mi Tío abuelo", shortRole: "Tío abuelo" },
+    { key: "fernando", first: "Fernando", last: "", side: "daniel", revealText: "serás mi Tío abuelo", shortRole: "Tío abuelo" },
     { key: "paty", first: "Paty", last: "", aliases: ["patricia"], side: "daniel", revealText: "serás mi Tía abuelita", shortRole: "Tía abuelita" },
-     { key: "maria-luisa-villagomez", first: "María Luisa", last: "Villagómez", side: "daniel", revealText: "serás mi Tía abuelita", shortRole: "Tía abuelita" },
+    { key: "maria-luisa-villagomez", first: "María Luisa", last: "Villagómez", side: "daniel", revealText: "serás mi Tía abuelita", shortRole: "Tía abuelita" },
     { key: "yareni", first: "Yareni", last: "", side: "yareni", revealText: "serás mi Mamá", shortRole: "Mamá" },
     { key: "luisa", first: "Luisa", last: "", side: "yareni", revealText: "serás mi Abuelita", shortRole: "Abuelita" },
     { key: "rosario", first: "Rosario", last: "", side: "yareni", revealText: "serás mi Tía", shortRole: "Tía" },
-     { key: "gabriela", first: "Gabriela", last: "", side: "yareni", revealText: "serás mi Tía", shortRole: "Tía" },
+    { key: "gabriela", first: "Gabriela", last: "", side: "yareni", revealText: "serás mi Tía", shortRole: "Tía" },
     { key: "luis", first: "Luis", last: "", side: "yareni", revealText: "serás mi Tío", shortRole: "Tío" },
     { key: "nelly", first: "Nelly", last: "", side: "yareni", revealText: "serás amiga de mi mami", shortRole: "amiga" },
     { key: "vale", first: "Vale", last: "", side: "yareni", revealText: "serás amiga de mi mami", shortRole: "amiga" },
@@ -61,11 +61,11 @@
     { key: "melissa", first: "Melissa", last: "", side: "yareni", revealText: "serás amiga de mi mami", shortRole: "amiga" },
     { key: "silvia", first: "Silvia", last: "", side: "yareni", revealText: "serás amiga de mi mami", shortRole: "amiga" },
     { key: "brenda", first: "Brenda", last: "", side: "yareni", revealText: "serás amiga de mi mami", shortRole: "amiga" },
-     { key: "valeria", first: "Valeria", last: "", side: "yareni", revealText: "serás amiga de mi mami", shortRole: "amiga" },
-     { key: "eduardo", first: "Eduardo", last: "", side: "yareni", revealText: "serás amigo de mi mami", shortRole: "amigo" }
+    { key: "valeria", first: "Valeria", last: "", side: "yareni", revealText: "serás amiga de mi mami", shortRole: "amiga" },
+    { key: "eduardo", first: "Eduardo", last: "", side: "yareni", revealText: "serás amigo de mi mami", shortRole: "amigo" }
   ];
   function norm(s) { return (s || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
-  function fullName(p) { return p.last ? p.first + " " + p.last : p.first; } function normName(s) { return norm(s).replace(/\bde\b/g, "").replace(/\s+/g, " ").trim(); } function nameMatches(n, q) { var c = normName(n); q = normName(q); if (c === q) return true; if (q.indexOf(c + " ") === 0) return true; var a = c.split(" "); return a.length === 2 && a[0] === "maria" && (a[1] === q || a[1] + " maria" === q); }
+  function fullName(p) { return p.last ? p.first + " " + p.last : p.first; } function normName(s) { return norm(s).replace(/\bde\b/g, "").replace(/\s+/g, " ").trim(); } function nameMatches(n, q) { var c = normName(n); q = normName(q); if (c === q) return true; /* Aceptar si lo escrito empieza con el nombre de la lista (ej. "Daniel Villagómez" para "Daniel", "Jesús Villagómez Díaz" para "Jesús Villagómez"). */ if (q.indexOf(c + " ") === 0) return true; var a = c.split(" "); return a.length === 2 && a[0] === "maria" && (a[1] === q || a[1] + " maria" === q); }
   var LMP = new Date(2026, 8, 26); // 26 de septiembre de 2026 (mes 8 = septiembre)
   var DUE_TEXT = "3 de julio de 2027";
 
@@ -299,7 +299,7 @@
   function markSex(sex) {
     selectedSex = sex;
     $("voteNino").style.outline = sex === "nino" ? "3px solid #7fb3d5" : "";
-    $("voteNina").style.outline = sex === "nina" ? "3px solid #e89aa0" : "";
+    $("voteNina").style.outline = sex === "nina" ? "3px solid #7d9b76" : "";
   }
   $("voteNino").addEventListener("click", function () { markSex("nino"); submitVote(); });
   $("voteNina").addEventListener("click", function () { markSex("nina"); submitVote(); });
@@ -421,18 +421,19 @@
 
 
   /* Imagen del bebé por semana (acuarelas generadas, en assets/).
-     Mapa: 1-3 prueba de embarazo, 4-7 embrión semana 6, 8 embrión semana 8,
-     9-16 feto semana 12, 17-40 feto semana 20. */
+     Mapa: 1-3 prueba de embarazo, 4-7 embrión semana 6,
+     8 embrión semana 8, 9-10 feto semana 10, 11-16 feto semana 12,
+     17-40 feto semana 20. */
   function babyImageForWeek(w) {
     if (w <= 3) return { src: "assets/prueba-semana-3.webp", alt: "Daniel y Yareni sonriendo con la prueba de embarazo positiva frente al Arco de León" };
     if (w <= 7) return { src: "assets/bebe-semana-6.webp", alt: "Embrión en forma de C dentro de una burbuja" };
-     if (w <= 8) return { src: "assets/bebe-semana-8.webp", alt: "Embrión de 8 semanas en forma de C dentro de una burbuja, con los deditos formándose" };
+    if (w <= 8) return { src: "assets/bebe-semana-8.webp", alt: "Embrión de 8 semanas en forma de C dentro de una burbuja, con los deditos formándose" };
+    if (w <= 10) return { src: "assets/bebe-semana-10.webp", alt: "Feto de 10 semanas en forma de C dentro de una burbuja, con los deditos de manos y pies ya separados" };
     if (w <= 16) return { src: "assets/bebe-semana-12.webp", alt: "Feto en una burbuja" };
     return { src: "assets/bebe-semana-20.webp", alt: "Feto en una burbuja" };
   }
 
-
-function renderWeek(w) {
+  function renderWeek(w) {
     w = Math.max(1, Math.min(CURRENT_WEEK, w));
     var d = WEEK_DATA[w] || WEEK_DATA[6];
     var img = babyImageForWeek(w);
