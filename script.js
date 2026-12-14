@@ -42,6 +42,8 @@
     { key: "fernando", first: "Fernando", last: "", side: "daniel", revealText: "serás mi Tío abuelo", shortRole: "Tío abuelo" },
     { key: "paty", first: "Paty", last: "", aliases: ["patricia"], side: "daniel", revealText: "serás mi Tía abuelita", shortRole: "Tía abuelita" },
     { key: "maria-luisa-villagomez", first: "María Luisa", last: "Villagómez", side: "daniel", revealText: "serás mi Tía abuelita", shortRole: "Tía abuelita" },
+     { key: "mariana", first: "Mariana", last: "", side: "daniel", revealText: "serás mi Tía", shortRole: "Tía" },
+     { key: "kathlyn", first: "Kathlyn", last: "", side: "daniel", revealText: "serás mi Prima", shortRole: "Prima" },
     { key: "yareni", first: "Yareni", last: "", side: "yareni", revealText: "serás mi Mamá", shortRole: "Mamá" },
     { key: "luisa", first: "Luisa", last: "", side: "yareni", revealText: "serás mi Abuelita", shortRole: "Abuelita" },
     { key: "rosario", first: "Rosario", last: "", side: "yareni", revealText: "serás mi Tía", shortRole: "Tía" },
