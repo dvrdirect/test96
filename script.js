@@ -42,8 +42,8 @@
     { key: "fernando", first: "Fernando", last: "", side: "daniel", revealText: "serás mi Tío abuelo", shortRole: "Tío abuelo" },
     { key: "paty", first: "Paty", last: "", aliases: ["patricia"], side: "daniel", revealText: "serás mi Tía abuelita", shortRole: "Tía abuelita" },
     { key: "maria-luisa-villagomez", first: "María Luisa", last: "Villagómez", side: "daniel", revealText: "serás mi Tía abuelita", shortRole: "Tía abuelita" },
-     { key: "mariana", first: "Mariana", last: "", side: "daniel", revealText: "serás mi Tía", shortRole: "Tía" },
-     { key: "kathlyn", first: "Kathlyn", last: "", side: "daniel", revealText: "serás mi Prima", shortRole: "Prima" },
+    { key: "mariana", first: "Mariana", last: "", side: "daniel", revealText: "serás mi Tía", shortRole: "Tía" },
+    { key: "kathlyn", first: "Kathlyn", last: "", side: "daniel", revealText: "serás mi Prima", shortRole: "Prima" },
     { key: "yareni", first: "Yareni", last: "", side: "yareni", revealText: "serás mi Mamá", shortRole: "Mamá" },
     { key: "luisa", first: "Luisa", last: "", side: "yareni", revealText: "serás mi Abuelita", shortRole: "Abuelita" },
     { key: "rosario", first: "Rosario", last: "", side: "yareni", revealText: "serás mi Tía", shortRole: "Tía" },
@@ -606,7 +606,12 @@
     if (w === 8) return { src: "assets/semanas/semana-08.jpeg", alt: "Ilustración en acuarela del bebé en la semana 8, del tamaño de una frambuesa" };
     if (w === 9) return { src: "assets/semanas/semana-09.jpeg", alt: "Ilustración en acuarela del bebé en la semana 9, del tamaño de una aceituna" };
     if (w === 10) return { src: "assets/semanas/semana-10.jpeg", alt: "Ilustración animada en acuarela del bebé en la semana 10, del tamaño de una fresa pequeña" };
-    if (w <= 16) return { src: "assets/bebe-semana-12.webp", alt: "Feto en una burbuja" };
+    if (w === 11) return { src: "assets/semanas/semana-11.jpeg", alt: "Ilustración en acuarela del bebé en la semana 11, del tamaño de un limón pequeño" };
+    if (w === 12) return { src: "assets/semanas/semana-12.jpeg", alt: "Ilustración en acuarela del bebé en la semana 12, del tamaño de un durazno pequeño" };
+    if (w === 13) return { src: "assets/semanas/semana-13.jpeg", alt: "Ilustración en acuarela del bebé en la semana 13" };
+    if (w === 14) return { src: "assets/semanas/semana-14.jpeg", alt: "Ilustración en acuarela del bebé en la semana 14, chupándose el dedo" };
+    if (w === 15) return { src: "assets/semanas/semana-15.jpeg", alt: "Ilustración en acuarela del bebé en la semana 15, moviendo los brazos" };
+    if (w === 16) return { src: "assets/bebe-semana-12.webp", alt: "Feto en una burbuja" };
     return { src: "assets/bebe-semana-20.webp", alt: "Feto en una burbuja" };
   }
 
