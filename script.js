@@ -605,7 +605,7 @@
     if (w === 7) return { src: "assets/semanas/semana-07.jpeg", alt: "Ilustración en acuarela del bebé en la semana 7, del tamaño de un arándano" };
     if (w === 8) return { src: "assets/semanas/semana-08.jpeg", alt: "Ilustración en acuarela del bebé en la semana 8, del tamaño de una frambuesa" };
     if (w === 9) return { src: "assets/semanas/semana-09.jpeg", alt: "Ilustración en acuarela del bebé en la semana 9, del tamaño de una aceituna" };
-    if (w === 10) return { src: "assets/semanas/semana-10.jpeg", alt: "Ilustración animada en acuarela del bebé en la semana 10, del tamaño de una fresa pequeña" };
+    if (w === 10) return { src: "assets/semanas/semana-10.jpeg", alt: "Ilustración en acuarela del bebé en la semana 10, del tamaño de una fresa pequeña" };
     if (w === 11) return { src: "assets/semanas/semana-11.jpeg", alt: "Ilustración en acuarela del bebé en la semana 11, del tamaño de un limón pequeño" };
     if (w === 12) return { src: "assets/semanas/semana-12.jpeg", alt: "Ilustración en acuarela del bebé en la semana 12, del tamaño de un durazno pequeño" };
     if (w === 13) return { src: "assets/semanas/semana-13.jpeg", alt: "Ilustración en acuarela del bebé en la semana 13" };
@@ -621,21 +621,9 @@
     var img = babyImageForWeek(w);
     var art = $("weekBabyArt");
     art.classList.remove("week10");
-    /* Semana 10: video generado del bebé moviéndose por sí mismo.
-       Con prefers-reduced-motion, o si el video no carga, imagen estática. */
-    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (w === 10 && !reduced) {
-      art.classList.add("week10");
-      art.setAttribute("aria-label", "Ilustración animada en acuarela del bebé en la semana 10 moviendo la cabeza, las manos y los pies");
-      art.innerHTML = '<video autoplay muted loop playsinline preload="metadata" poster="assets/semanas/semana-10.jpeg" aria-label="Ilustración animada en acuarela del bebé en la semana 10 moviendo la cabeza, las manos y los pies"><source src="assets/semanas/semana-10.webm" type="video/webm"><source src="assets/semanas/semana-10.mp4" type="video/mp4"></video>';
-      var vid = art.querySelector("video");
-      vid.addEventListener("error", function () {
-        art.innerHTML = '<img src="' + img.src + '" alt="' + img.alt + '" loading="lazy">';
-      }, true);
-    } else {
-      art.setAttribute("aria-label", img.alt);
-      art.innerHTML = '<img src="' + img.src + '" alt="' + img.alt + '" loading="lazy">';
-    }
+    /* Todas las semanas estáticas. */
+    art.setAttribute("aria-label", img.alt);
+    art.innerHTML = '<img src="' + img.src + '" alt="' + img.alt + '" loading="lazy">';
     $("weekTitle").textContent = "Semana " + w;
     $("weekLabel").textContent = "Semana " + w;
     $("weekSize").textContent = d.size;
