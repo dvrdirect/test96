@@ -621,13 +621,13 @@
     var img = babyImageForWeek(w);
     var art = $("weekBabyArt");
     art.classList.remove("week10");
-    /* Semana 12: video del bebé moviéndose por sí mismo.
+    /* Semana 13: video del bebé moviéndose por sí mismo.
        Con prefers-reduced-motion, o si el video no carga, imagen estática.
        Las demás semanas, estáticas. */
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (w === 12 && !reduced) {
-      art.setAttribute("aria-label", "Ilustración animada en acuarela del bebé en la semana 12 moviendo la cabeza, las manos y los pies");
-      art.innerHTML = '<video autoplay muted loop playsinline preload="metadata" poster="assets/semanas/semana-12.jpeg" aria-label="Ilustración animada en acuarela del bebé en la semana 12 moviendo la cabeza, las manos y los pies"><source src="assets/semanas/semana-12.webm" type="video/webm"><source src="assets/semanas/semana-12.mp4" type="video/mp4"></video>';
+    if (w === 13 && !reduced) {
+      art.setAttribute("aria-label", "Ilustración animada en acuarela del bebé en la semana 13 moviendo la cabeza, las manos y los pies");
+      art.innerHTML = '<video autoplay muted loop playsinline preload="metadata" poster="assets/semanas/semana-13.jpeg" aria-label="Ilustración animada en acuarela del bebé en la semana 13 moviendo la cabeza, las manos y los pies"><source src="assets/semanas/semana-13.webm" type="video/webm"><source src="assets/semanas/semana-13.mp4" type="video/mp4"></video>';
       var vid = art.querySelector("video");
       vid.addEventListener("error", function () {
         art.innerHTML = '<img src="' + img.src + '" alt="' + img.alt + '" loading="lazy">';
